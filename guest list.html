@@ -57,6 +57,52 @@
             text-transform: uppercase;
         }
 
+        /* Quick Add Form Styles */
+        .add-guest-form {
+            background: #e3f2fd;
+            border: 3px solid #1565c0;
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .add-guest-form input[type="text"] {
+            font-family: 'Fredoka', sans-serif;
+            padding: 8px 12px;
+            border: 2px solid #ccc;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .add-guest-form input[type="text"]:focus {
+            border-color: #1565c0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-btn {
+            flex: 1;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit-yes { background: #4caf50; border-bottom: 3px solid #388e3c; }
+        .btn-submit-no { background: #e61c24; border-bottom: 3px solid #d32f2f; }
+
         .list-section {
             margin-bottom: 20px;
             text-align: left;
@@ -165,7 +211,14 @@
         <h3 class="dashboard-title">GUEST LIST</h3>
         <div class="dashboard-subtitle">Ysla's 4th Birthday Tracker</div>
         
-        <!-- WILL COME SECTION -->
+        <div class="add-guest-form">
+            <input type="text" id="guest-name-input" placeholder="Enter guest name...">
+            <div class="form-actions">
+                <button class="form-btn btn-submit-yes" onclick="addGuestDirectly(true)">👍 Attending</button>
+                <button class="form-btn btn-submit-no" onclick="addGuestDirectly(false)">👎 Declined</button>
+            </div>
+        </div>
+
         <div class="list-section">
             <div class="list-title" style="color: #2e7d32;">
                 Will Come ✅ <span id="yes-count" class="counter-badge" style="background: #4caf50;">0</span>
@@ -173,7 +226,6 @@
             <div id="will-come-box" class="list-box yes-border"></div>
         </div>
 
-        <!-- WILL NOT COME SECTION -->
         <div class="list-section">
             <div class="list-title" style="color: #c62828;">
                 Will Not Come ❌ <span id="no-count" class="counter-badge" style="background: #e61c24;">0</span>
@@ -181,7 +233,6 @@
             <div id="will-not-come-box" class="list-box no-border"></div>
         </div>
         
-        <!-- CONTROL BUTTONS -->
         <div class="btn-container">
             <button class="dashboard-btn refresh-btn" onclick="refreshDashboardDisplay()">🔄 Update List</button>
             <button class="dashboard-btn reset-btn" onclick="clearDatabase()">🗑️ Reset List</button>
@@ -193,6 +244,32 @@
         window.onload = function() {
             refreshDashboardDisplay();
         };
+
+        // Helper function to simulate adding a guest to localStorage right from this dashboard
+        function addGuestDirectly(isComing) {
+            var nameInput = document.getElementById('guest-name-input');
+            var name = nameInput.value.trim();
+            
+            if (name === "") {
+                alert("Please enter a name first!");
+                return;
+            }
+
+            var storageKey = isComing ? 'willComeList' : 'willNotComeList';
+            var currentList = JSON.parse(localStorage.getItem(storageKey)) || [];
+            
+            // Add the new name to the list array
+            currentList.push(name);
+            
+            // Save it back to storage
+            localStorage.setItem(storageKey, JSON.stringify(currentList));
+            
+            // Clear the input box
+            nameInput.value = "";
+
+            // Alert the user to let them click the Update List button manually
+            alert(name + " saved to database! Click 'Update List' to refresh the dashboard display.");
+        }
 
         // Reads phone data storage layout and updates lists
         function refreshDashboardDisplay() {
